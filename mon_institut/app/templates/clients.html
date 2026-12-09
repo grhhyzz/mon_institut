@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+{% endblock %}
+
+{% block page_subtitle %}Fiches clientes, carte géographique, suivi esthétique et bons cadeaux{% endblock %}
+
+{% block header_action_desktop %}
+  <button type="button" id="btn-toggle-carte-desktop"
+          class="bg-white border border-sable hover:bg-sable text-encre text-sm font-medium px-4 py-2 rounded-xl transition">
+    🗺️ Carte clientèle
+  </button>
+{% endblock %}
+
+{% block header_action_mobile %}
+  <button type="button" id="btn-toggle-carte-mobile"
+          class="bg-white border border-sable text-encre text-xs font-medium px-3 py-1.5 rounded-xl">
+    🗺️ Carte
+  </button>
+{% endblock %}
+
+{% block content %}
+<section id="section-carte" class="hidden bg-white rounded-2xl border border-sable p-4 shadow-sm mb-6">
+  <div class="flex items-center justify-between mb-3">
+    <div>
+      <h2 class="text-base font-semibold text-encre">Carte clientèle</h2>
+      <p class="text-xs text-ardoise">
+        {{ clientes_carte|length }} cliente(s) positionnée(s) sur la carte à partir de leur adresse.
+      </p>
+    </div>
+    <button type="button" id="btn-fermer-carte" class="text-xs text-ardoise hover:text-encre underline">
+      Masquer
+    </button>
+  </div>
+  <div id="carte-clientes" class="w-full h-80 rounded-xl border border-sable z-10"></div>
+</section>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <section class="lg:col-span-1 bg-white rounded-2xl border border-sable p-5 shadow-sm h-fit">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-base font-semibold text-encre">
+        {{ "Modifier la fiche cliente" if cliente_a_modifier else "Nouvelle cliente" }}
+      </h2>
+      {% if cliente_a_modifier %}
+        <a href="/clientes" class="text-xs text-ardoise hover:text-encre underline">Annuler</a>
+      {% endif %}
+    </div>
+
+    <form action="{{ '/clientes/' ~ cliente_a_modifier.id ~ '/modifier' if cliente_a_modifier else '/clientes/ajouter' }}"
+          method="post" class="space-y-3 text-sm">
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-ardoise mb-1">Prénom *</label>
+          <input type="text" name="prenom" required
+                 value="{{ cliente_a_modifier.prenom if cliente_a_modifier else '' }}"
+                 class="w-full rounded-xl border border-sable bg-creme px-3 py-2 text-encre focus:outline-none focus:border-roseDoux" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-ardoise mb-1">Nom *</label>
+          <input type="text" name="nom" required
+                 value="{{ cliente_a_modifier.nom if cliente_a_modifier else '' }}"
+                 class="w-full rounded-xl border border-sable bg-creme px-3 py-2 text-encre focus:outline-none focus:border-roseDoux" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-ardoise mb-1">Téléphone</label>
+          <input type="tel" name="telephone"
+                 value="{{ cliente_a_modifier.telephone if cliente_a_modifier and cliente_a_modifier.telephone else '' }}"
+                 class="w-full rounded-xl border border-sable bg-creme px-3 py-2 text-encre focus:outline-none focus:border-roseDoux" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-ardoise mb-1">Type de peau</label>
+          <input type="text" name="type_peau" placeholder="Ex. : sensible, sèche"
+                 value="{{ cliente_a_modifier.type_peau if cliente_a_modifier and cliente_a_modifier.type_peau else '' }}"
+                 class="w-full rounded-xl border border-sable bg-creme px-3 py-2 text-encre focus:outline-none focus:border-roseDoux" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-ardoise mb-1">E-mail</label>
+        <input type="email" name="email"
+               value="{{ cliente_a_modifier.email if cliente_a_modifier and cliente_a_modifier.email else '' }}"
+               class="w-full rounded-xl border border-sable bg-creme px-3 py-2 text-encre focus:outline-none focus:border-roseDoux" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-ardoise mb-1">Adresse complète (géolocalisation auto)</label>
+        <input type="text" name="adresse" placeholder="Ex. : 12 rue de la Paix, 56700 Kervignac"
+               value="{{ cliente_a_modifier.adresse if cliente_a_modifier and cliente_a_modifier.adresse else '' }}"
+               class="w-full rounded-xl border border-sable bg-creme px-3 py-2 text-encre focus:outline-none focus:border-roseDoux" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-ardoise mb-1">Allergies / contre-indications</label>
+        <textarea name="allergies_contre_indications" rows="2"
+                  class="w-full rounded-xl border border-sable bg-creme px-3 py-2 text-encre focus:outline-none focus:border-roseDoux">{{ cliente_a_modifier.allergies_contre_indications if cliente_a_modifier and cliente_a_modifier.allergies_contre_indications else '' }}</textarea>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-ardoise mb-1">Préférences de soin</label>
+        <textarea name="preferences_soin" rows="2"
+                  class="w-full rounded-xl border border-sable bg-creme px-3 py-2 text-encre focus:outline-none focus:border-roseDoux">{{ cliente_a_modifier.preferences_soin if cliente_a_modifier and cliente_a_modifier.preferences_soin else '' }}</textarea>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-ardoise mb-1">Notes générales</label>
+        <textarea name="notes_generales" rows="2"
+                  class="w-full rounded-xl border border-sable bg-creme px-3 py-2 text-encre focus:outline-none focus:border-roseDoux">{{ cliente_a_modifier.notes_generales if cliente_a_modifier and cliente_a_modifier.notes_generales else '' }}</textarea>
+      </div>
+
+      <button type="submit"
+              class="w-full bg-roseFonce hover:bg-roseDoux text-white font-medium py-2.5 px-4 rounded-xl transition">
+        {{ "Enregistrer les modifications" if cliente_a_modifier else "Ajouter la cliente" }}
+      </button>
+    </form>
+  </section>
+
+  <section class="lg:col-span-2 space-y-4">
+    <form action="/clientes" method="get" class="flex gap-2">
+      <input type="search" name="q" value="{{ recherche }}"
+             placeholder="Rechercher par nom, prénom, téléphone ou adresse..."
+             class="flex-1 rounded-xl border border-sable bg-white px-4 py-2.5 text-sm text-encre focus:outline-none focus:border-roseDoux" />
+      <button type="submit"
+              class="bg-white border border-sable hover:bg-sable text-encre text-sm font-medium px-4 py-2.5 rounded-xl transition">
+        Rechercher
+      </button>
+    </form>
+
+    {% if not clientes %}
+      <div class="bg-white rounded-2xl border border-sable p-6 text-center text-sm text-ardoise">
+        Aucune cliente trouvée.
+      </div>
+    {% else %}
+      <div class="space-y-4">
+        {% for c in clientes %}
+          {% set bons_actifs = c.bons_cadeaux | rejectattr("utilise") | list %}
+          <article class="bg-white rounded-2xl border border-sable p-4 shadow-sm space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="font-semibold text-encre">{{ c.prenom }} {{ c.nom }}</h3>
+                <div class="text-xs text-ardoise flex flex-wrap gap-x-4 gap-y-1 mt-0.5">
+                  {% if c.telephone %}<span>📞 {{ c.telephone }}</span>{% endif %}
+                  {% if c.email %}<span>✉️ {{ c.email }}</span>{% endif %}
+                  {% if c.type_peau %}<span>✨ Peau : {{ c.type_peau }}</span>{% endif %}
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+                {% if bons_actifs %}
+                  <span class="text-xs bg-emerald-50 border border-emerald-200 text-emerald-800 px-2.5 py-1 rounded-full font-medium">
+                    🎁 {{ bons_actifs|length }} bon(s) actif(s)
+                  </span>
+                {% endif %}
+                <span class="text-xs bg-creme border border-sable text-ardoise px-2.5 py-1 rounded-full">
+                  {{ c.rendez_vous|length }} RDV
+                </span>
+                <a href="/clientes?edit_id={{ c.id }}"
+                   class="text-xs border border-sable bg-creme hover:bg-sable text-encre font-medium px-3 py-1 rounded-xl transition">
+                  Modifier
+                </a>
+              </div>
+            </div>
+
+            {% if c.adresse %}
+              <p class="text-xs text-ardoise">
+                📍 {{ c.adresse }}
+                {% if c.latitude is not none and c.longitude is not none %}
+                  <span class="text-emerald-700">• Géolocalisée</span>
+                {% endif %}
+              </p>
+            {% endif %}
+
+            {% if c.allergies_contre_indications %}
+              <p class="text-xs bg-roseDoux/15 text-roseFonce px-3 py-1.5 rounded-xl font-medium">
+                ⚠️ Allergies / contre-indications : {{ c.allergies_contre_indications }}
+              </p>
+            {% endif %}
+
+            {% if c.preferences_soin %}
+              <p class="text-xs text-encre"><span class="text-ardoise">Préférences :</span> {{ c.preferences_soin }}</p>
+            {% endif %}
+
+            {% if c.notes_generales %}
+              <p class="text-xs text-ardoise italic">{{ c.notes_generales }}</p>
+            {% endif %}
+
+            <div class="border-t border-sable pt-2.5 mt-2 space-y-2">
+              <p class="text-xs font-semibold text-encre">
+                🎁 Bons cadeaux délivrés non utilisés ({{ bons_actifs|length }})
+              </p>
+
+              {% if bons_actifs %}
+                <div class="space-y-1.5">
+                  {% for b in bons_actifs %}
+                    <div class="flex items-center justify-between gap-2 bg-creme rounded-xl px-3 py-2 text-xs border border-sable">
+                      <div>
+                        <span class="font-semibold text-encre">{{ "%.2f"|format(b.montant) }} €</span>
+                        <span>— {{ b.libelle or "Bon cadeau" }}</span>
+                        {% if b.code %}<span class="text-ardoise">({{ b.code }})</span>{% endif %}
+                        <span class="text-ardoise">• délivré le {{ b.date_emission.strftime("%d/%m/%Y") }}</span>
+                      </div>
+                      <form action="/bons-cadeaux/{{ b.id }}/utiliser" method="post">
+                        <button type="submit"
+                                class="text-[11px] bg-white border border-sable hover:bg-sable text-encre font-medium px-2.5 py-1 rounded-lg transition">
+                          Marquer utilisé
+                        </button>
+                      </form>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <p class="text-xs text-ardoise italic">Aucun bon cadeau en attente d'utilisation.</p>
+              {% endif %}
+
+              <form action="/clientes/{{ c.id }}/bons-cadeaux/ajouter" method="post"
+                    class="flex flex-wrap items-center gap-2 pt-1 text-xs">
+                <input type="number" name="montant" step="0.50" min="1" required placeholder="Montant (€)"
+                       class="w-28 rounded-xl border border-sable bg-creme px-2.5 py-1.5 text-encre" />
+                <input type="text" name="libelle" placeholder="Libellé (ex. : Soin visage)"
+                       class="flex-1 min-w-[140px] rounded-xl border border-sable bg-creme px-2.5 py-1.5 text-encre" />
+                <input type="text" name="code" placeholder="Code (opt.)"
+                       class="w-24 rounded-xl border border-sable bg-creme px-2.5 py-1.5 text-encre" />
+                <button type="submit"
+                        class="bg-sable hover:bg-roseDoux/20 text-roseFonce font-semibold px-3 py-1.5 rounded-xl transition">
+                  + Bon cadeau
+                </button>
+              </form>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const sectionCarte = document.getElementById("section-carte");
+  const btnsToggle = [
+    document.getElementById("btn-toggle-carte-desktop"),
+    document.getElementById("btn-toggle-carte-mobile"),
+    document.getElementById("btn-fermer-carte"),
+  ].filter(Boolean);
+
+  const pointsClientes = {{ clientes_carte | tojson }};
+  let mapInstance = null;
+
+  function initialiserCarte() {
+    if (mapInstance || typeof L === "undefined") return;
+    const centreDefaut = pointsClientes.length > 0
+      ? [pointsClientes[0].lat, pointsClientes[0].lon]
+      : [47.765, -3.305];
+
+    mapInstance = L.map("carte-clientes").setView(centreDefaut, 11);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap",
+    }).addTo(mapInstance);
+
+    const bounds = [];
+    pointsClientes.forEach((p) => {
+      const marker = L.marker([p.lat, p.lon]).addTo(mapInstance);
+      marker.bindPopup(
+        `<strong>${p.nom_complet}</strong><br/>${p.adresse}<br/>${p.telephone ? p.telephone + "<br/>" : ""}${p.nb_rdv} RDV • ${p.bons_actifs} bon(s) actif(s)`
+      );
+      bounds.push([p.lat, p.lon]);
+    });
+
+    if (bounds.length > 1) {
+      mapInstance.fitBounds(bounds, { padding: [30, 30] });
+    }
+  }
+
+  btnsToggle.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      sectionCarte.classList.toggle("hidden");
+      if (!sectionCarte.classList.contains("hidden")) {
+        initialiserCarte();
+        setTimeout(() => {
+          if (mapInstance) mapInstance.invalidateSize();
+        }, 100);
+      }
+    });
+  });
+</script>
+{% endblock %}

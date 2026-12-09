@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Connexion — Mon Institut</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#fdf8f6] text-[#2b2526] min-h-screen flex items-center justify-center p-4">
+  <div class="w-full max-w-sm bg-white rounded-2xl border border-[#ead8d2] p-6 shadow-sm space-y-5">
+    <div class="text-center">
+      <p class="text-xs uppercase tracking-widest text-[#9e535c] font-semibold">Espace Privé</p>
+      <h1 class="text-xl font-semibold mt-1">Mon Institut</h1>
+      <p class="text-xs text-[#6e6264] mt-1">Connecte-toi pour accéder à ton agenda et tes fiches clientes.</p>
+    </div>
+
+    {% if erreur %}
+      <div class="bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl p-3">
+        {{ erreur }}
+      </div>
+    {% endif %}
+
+    <form action="/login" method="post" class="space-y-3.5 text-sm">
+      <div>
+        <label class="block text-xs font-medium text-[#6e6264] mb-1">Identifiant</label>
+        <input type="text" name="username" required autocomplete="username"
+               class="w-full rounded-xl border border-[#ead8d2] bg-[#fdf8f6] px-3 py-2.5 focus:outline-none focus:border-[#c97b84]" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-[#6e6264] mb-1">Mot de passe</label>
+        <input type="password" name="password" required autocomplete="current-password"
+               class="w-full rounded-xl border border-[#ead8d2] bg-[#fdf8f6] px-3 py-2.5 focus:outline-none focus:border-[#c97b84]" />
+      </div>
+
+      <button type="submit"
+              class="w-full bg-[#9e535c] hover:bg-[#c97b84] text-white font-medium py-2.5 px-4 rounded-xl transition">
+        Se connecter
+      </button>
+    </form>
+  </div>
+</body>
+</html>

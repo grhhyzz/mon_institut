@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#fdf8f6" />
+  <title>{{ page_title or "Mon Institut" }} — {{ params_app.nom_institut if params_app else "Gestion" }}</title>
+
+  {% set t = params_app.theme if params_app and params_app.theme else "rose_poudre" %}
+  <style>
+    :root {
+      --bg-page: #fdf8f6;
+      --bg-surface: #ffffff;
+      --bg-accent: #f5ece8;
+      --border-soft: #ead8d2;
+      --text-main: #2b2526;
+      --text-muted: #6e6264;
+      --primary: #9e535c;
+      --primary-hover: #c97b84;
+    }
+    {% if t == "nude_sable" %}
+    :root {
+      --bg-page: #fbf8f3;
+      --bg-surface: #ffffff;
+      --bg-accent: #f2e8dc;
+      --border-soft: #e2d2bf;
+      --text-main: #2b2620;
+      --text-muted: #6f6559;
+      --primary: #8c6239;
+      --primary-hover: #b08256;
+    }
+    {% elif t == "eucalyptus_spa" %}
+    :root {
+      --bg-page: #f5f9f6;
+      --bg-surface: #ffffff;
+      --bg-accent: #e4efe7;
+      --border-soft: #c9ddd0;
+      --text-main: #1f2b24;
+      --text-muted: #55685c;
+      --primary: #3f6f58;
+      --primary-hover: #5b8f76;
+    }
+    {% elif t == "lavande_douce" %}
+    :root {
+      --bg-page: #f9f7fc;
+      --bg-surface: #ffffff;
+      --bg-accent: #ede7f6;
+      --border-soft: #d7cde8;
+      --text-main: #272230;
+      --text-muted: #625a70;
+      --primary: #6d4c9c;
+      --primary-hover: #8b6ab8;
+    }
+    {% elif t == "terracotta_chic" %}
+    :root {
+      --bg-page: #fcf7f5;
+      --bg-surface: #ffffff;
+      --bg-accent: #f7e6df;
+      --border-soft: #e7c9be;
+      --text-main: #2e211d;
+      --text-muted: #705850;
+      --primary: #b4533c;
+      --primary-hover: #cf7058;
+    }
+    {% endif %}
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+    }
+    .bg-creme { background-color: var(--bg-page) !important; }
+    .bg-white { background-color: var(--bg-surface) !important; }
+    .bg-sable { background-color: var(--bg-accent) !important; }
+    .border-sable { border-color: var(--border-soft) !important; }
+    .text-encre { color: var(--text-main) !important; }
+    .text-ardoise { color: var(--text-muted) !important; }
+    .text-roseFonce { color: var(--primary) !important; }
+    .bg-roseFonce { background-color: var(--primary) !important; }
+    .hover\:bg-roseDoux:hover { background-color: var(--primary-hover) !important; }
+    .focus\:border-roseDoux:focus { border-color: var(--primary-hover) !important; }
+  </style>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- En-tête mobile -->
+  <header class="md:hidden sticky top-0 z-20 bg-creme/95 backdrop-blur border-b border-sable px-4 py-3 flex items-center justify-between">
+    <div>
+      <p class="text-xs uppercase tracking-widest text-roseFonce font-medium">
+        {{ params_app.nom_institut if params_app and params_app.nom_institut else "Mon Institut" }}
+      </p>
+      <h1 class="text-lg font-semibold text-encre">{{ page_title or "Accueil" }}</h1>
+    </div>
+    <div class="flex items-center gap-2">
+      {% block header_action_mobile %}{% endblock %}
+      <a href="/parametres" title="Paramètres"
+         class="text-xs border border-sable bg-white px-2.5 py-1.5 rounded-xl text-encre">
+        ⚙️
+      </a>
+    </div>
+  </header>
+
+  <div class="flex-1 flex">
+    <!-- Barre latérale desktop -->
+    <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-white border-r border-sable">
+      <div class="px-6 py-6 border-b border-sable">
+        <span class="text-xs uppercase tracking-widest text-roseFonce font-semibold">Espace Pro</span>
+        <p class="text-xl font-semibold text-encre mt-1">
+          {{ params_app.nom_institut if params_app and params_app.nom_institut else "Mon Institut" }}
+        </p>
+        {% if params_app and (params_app.prenom or params_app.nom) %}
+          <p class="text-xs text-ardoise mt-0.5">{{ params_app.prenom or "" }} {{ params_app.nom or "" }}</p>
+        {% endif %}
+      </div>
+
+      <nav class="flex-1 px-4 py-6 space-y-1.5 text-sm font-medium">
+        <a href="/agenda"
+           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ 'bg-sable text-roseFonce font-semibold' if active_module == 'agenda' else 'text-ardoise hover:bg-creme hover:text-encre' }}">
+          <span>📅</span>
+          <span>Agenda</span>
+        </a>
+
+        <a href="/clientes"
+           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ 'bg-sable text-roseFonce font-semibold' if active_module == 'clientes' else 'text-ardoise hover:bg-creme hover:text-encre' }}">
+          <span>🌸</span>
+          <span>Clientèle</span>
+        </a>
+
+        <a href="/prestations"
+           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ 'bg-sable text-roseFonce font-semibold' if active_module == 'prestations' else 'text-ardoise hover:bg-creme hover:text-encre' }}">
+          <span>✨</span>
+          <span>Prestations</span>
+        </a>
+
+        <a href="/compta"
+           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ 'bg-sable text-roseFonce font-semibold' if active_module == 'compta' else 'text-ardoise hover:bg-creme hover:text-encre' }}">
+          <span>💶</span>
+          <span>Comptabilité</span>
+        </a>
+
+        <a href="/stats"
+           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ 'bg-sable text-roseFonce font-semibold' if active_module == 'stats' else 'text-ardoise hover:bg-creme hover:text-encre' }}">
+          <span>📊</span>
+          <span>Statistiques</span>
+        </a>
+
+        <a href="/parametres"
+           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ 'bg-sable text-roseFonce font-semibold' if active_module == 'parametres' else 'text-ardoise hover:bg-creme hover:text-encre' }}">
+          <span>⚙️</span>
+          <span>Paramètres</span>
+        </a>
+      </nav>
+
+      <div class="p-4 border-t border-sable text-xs text-ardoise">
+        Version locale • SQLite
+      </div>
+    </aside>
+
+    <!-- Zone principale -->
+    <main class="flex-1 md:pl-64 pb-24 md:pb-10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-6">
+        <div class="hidden md:flex md:items-center md:justify-between mb-6">
+          <div>
+            <h1 class="text-2xl font-semibold text-encre">{{ page_title or "Accueil" }}</h1>
+            <p class="text-sm text-ardoise mt-0.5">{% block page_subtitle %}{% endblock %}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            {% block header_action_desktop %}{% endblock %}
+            <a href="/parametres"
+               class="border border-sable bg-white hover:bg-sable text-encre text-sm font-medium px-3.5 py-2 rounded-xl transition">
+              ⚙️ Paramètres
+            </a>
+          </div>
+        </div>
+
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+
+  <!-- Barre de navigation basse mobile -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-20 bg-white/95 backdrop-blur border-t border-sable">
+    <div class="grid grid-cols-6 text-center text-[10px]">
+      <a href="/agenda"
+         class="py-2 flex flex-col items-center gap-0.5 {{ 'text-roseFonce font-semibold' if active_module == 'agenda' else 'text-ardoise' }}">
+        <span class="text-sm">📅</span>
+        <span>Agenda</span>
+      </a>
+
+      <a href="/clientes"
+         class="py-2 flex flex-col items-center gap-0.5 {{ 'text-roseFonce font-semibold' if active_module == 'clientes' else 'text-ardoise' }}">
+        <span class="text-sm">🌸</span>
+        <span>Clientes</span>
+      </a>
+
+      <a href="/prestations"
+         class="py-2 flex flex-col items-center gap-0.5 {{ 'text-roseFonce font-semibold' if active_module == 'prestations' else 'text-ardoise' }}">
+        <span class="text-sm">✨</span>
+        <span>Soins</span>
+      </a>
+
+      <a href="/compta"
+         class="py-2 flex flex-col items-center gap-0.5 {{ 'text-roseFonce font-semibold' if active_module == 'compta' else 'text-ardoise' }}">
+        <span class="text-sm">💶</span>
+        <span>Compta</span>
+      </a>
+
+      <a href="/stats"
+         class="py-2 flex flex-col items-center gap-0.5 {{ 'text-roseFonce font-semibold' if active_module == 'stats' else 'text-ardoise' }}">
+        <span class="text-sm">📊</span>
+        <span>Stats</span>
+      </a>
+
+      <a href="/parametres"
+         class="py-2 flex flex-col items-center gap-0.5 {{ 'text-roseFonce font-semibold' if active_module == 'parametres' else 'text-ardoise' }}">
+        <span class="text-sm">⚙️</span>
+        <span>Réglages</span>
+      </a>
+    </div>
+  </nav>
+
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

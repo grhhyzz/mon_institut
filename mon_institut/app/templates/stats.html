@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block page_subtitle %}Indicateurs clés d'une esthéticienne à domicile : rentabilité, tournées, fidélité et soins{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white rounded-2xl border border-sable p-4 shadow-sm">
+    <p class="text-xs text-ardoise">CA soins payés & panier moyen</p>
+    <p class="text-xl font-semibold text-encre mt-1">{{ "%.2f"|format(ca_soins) }} €</p>
+    <p class="text-[11px] text-ardoise mt-1">Panier moyen : {{ "%.2f"|format(panier_moyen) }} €</p>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-sable p-4 shadow-sm">
+    <p class="text-xs text-ardoise">Temps soins vs trajets</p>
+    <p class="text-xl font-semibold text-encre mt-1">{{ heures_soins }} h soin</p>
+    <p class="text-[11px] text-ardoise mt-1">{{ heures_trajet }} h trajet • {{ "%.2f"|format(ca_par_heure_soin) }} €/h soin</p>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-sable p-4 shadow-sm">
+    <p class="text-xs text-ardoise">Kilomètres & rentabilité / km</p>
+    <p class="text-xl font-semibold text-encre mt-1">{{ "%.1f"|format(distance_totale_km) }} km</p>
+    <p class="text-[11px] text-ardoise mt-1">Ratio : {{ "%.2f"|format(ca_par_km_global) }} € / km</p>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-sable p-4 shadow-sm">
+    <p class="text-xs text-ardoise">Fidélisation & statut RDV</p>
+    <p class="text-xl font-semibold text-emerald-700 mt-1">{{ "%.0f"|format(taux_fidelisation) }}% fidèles</p>
+    <p class="text-[11px] text-ardoise mt-1">
+      {{ clientes_recurrentes }}/{{ total_clientes }} récurrentes • {{ nb_payes }}/{{ nb_total_rdv }} payés ({{ "%.0f"|format(taux_paye) }}%)
+    </p>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white rounded-2xl border border-sable p-4 shadow-sm">
+    <p class="text-xs text-ardoise">Recettes compta</p>
+    <p class="text-lg font-semibold text-emerald-700 mt-1">+ {{ "%.2f"|format(total_recettes) }} €</p>
+  </div>
+  <div class="bg-white rounded-2xl border border-sable p-4 shadow-sm">
+    <p class="text-xs text-ardoise">Paiement en attente</p>
+    <p class="text-lg font-semibold text-amber-700 mt-1">{{ "%.2f"|format(total_paiement_attente) }} €</p>
+  </div>
+  <div class="bg-white rounded-2xl border border-sable p-4 shadow-sm">
+    <p class="text-xs text-ardoise">En-cours clinique</p>
+    <p class="text-lg font-semibold text-encre mt-1">{{ "%.2f"|format(total_en_cours) }} €</p>
+  </div>
+  <div class="bg-white rounded-2xl border border-sable p-4 shadow-sm">
+    <p class="text-xs text-ardoise">Dépenses & bons actifs</p>
+    <p class="text-lg font-semibold text-roseFonce mt-1">- {{ "%.2f"|format(total_depenses) }} €</p>
+    <p class="text-[11px] text-ardoise mt-0.5">Bons actifs : {{ "%.2f"|format(total_bons_actifs_montant) }} €</p>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <section class="bg-white rounded-2xl border border-sable p-5 shadow-sm">
+    <h2 class="text-base font-semibold text-encre mb-3">Soins les plus fréquents (payés)</h2>
+    {% if not soins_frequents %}
+      <p class="text-sm text-ardoise">Aucun soin payé enregistré pour l'instant.</p>
+    {% else %}
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead>
+            <tr class="border-b border-sable text-xs text-ardoise">
+              <th class="py-2 pr-3">Prestation</th>
+              <th class="py-2 px-2">Catégorie</th>
+              <th class="py-2 px-2">Nb</th>
+              <th class="py-2 pl-2 text-right">CA</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-sable">
+            {% for s in soins_frequents %}
+              <tr>
+                <td class="py-2.5 pr-3 font-medium text-encre">{{ s.nom }}</td>
+                <td class="py-2.5 px-2 text-ardoise">{{ s.categorie }}</td>
+                <td class="py-2.5 px-2 text-ardoise">{{ s.nb }}</td>
+                <td class="py-2.5 pl-2 text-right font-semibold text-encre">{{ "%.2f"|format(s.ca) }} €</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="bg-white rounded-2xl border border-sable p-5 shadow-sm">
+    <h2 class="text-base font-semibold text-encre mb-3">Répartition par catégorie</h2>
+    {% if not repartition_categories %}
+      <p class="text-sm text-ardoise">Aucune donnée par catégorie pour l'instant.</p>
+    {% else %}
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead>
+            <tr class="border-b border-sable text-xs text-ardoise">
+              <th class="py-2 pr-3">Catégorie</th>
+              <th class="py-2 px-2">Nb soins</th>
+              <th class="py-2 pl-2 text-right">CA</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-sable">
+            {% for cat in repartition_categories %}
+              <tr>
+                <td class="py-2.5 pr-3 font-medium text-encre capitalize">{{ cat.categorie }}</td>
+                <td class="py-2.5 px-2 text-ardoise">{{ cat.nb }}</td>
+                <td class="py-2.5 pl-2 text-right font-semibold text-encre">{{ "%.2f"|format(cat.ca) }} €</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="bg-white rounded-2xl border border-sable p-5 shadow-sm">
+    <h2 class="text-base font-semibold text-encre mb-3">Meilleures clientes (CA soins payés)</h2>
+    {% if not meilleurs_clientes %}
+      <p class="text-sm text-ardoise">Aucune donnée cliente pour l'instant.</p>
+    {% else %}
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead>
+            <tr class="border-b border-sable text-xs text-ardoise">
+              <th class="py-2 pr-3">Cliente</th>
+              <th class="py-2 px-2">Soins</th>
+              <th class="py-2 px-2">Bons actifs</th>
+              <th class="py-2 pl-2 text-right">CA</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-sable">
+            {% for c in meilleurs_clientes %}
+              <tr>
+                <td class="py-2.5 pr-3 font-medium text-encre">{{ c.nom_complet }}</td>
+                <td class="py-2.5 px-2 text-ardoise">{{ c.nb_soins }}</td>
+                <td class="py-2.5 px-2 text-ardoise">
+                  {% if c.bons_actifs_nb > 0 %}
+                    {{ c.bons_actifs_nb }} ({{ "%.2f"|format(c.bons_actifs_eur) }} €)
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+                <td class="py-2.5 pl-2 text-right font-semibold text-emerald-700">{{ "%.2f"|format(c.ca) }} €</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="bg-white rounded-2xl border border-sable p-5 shadow-sm">
+    <h2 class="text-base font-semibold text-encre mb-3">Distance, temps et CA / km par cliente</h2>
+    {% if not km_par_cliente %}
+      <p class="text-sm text-ardoise">Aucun trajet enregistré.</p>
+    {% else %}
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead>
+            <tr class="border-b border-sable text-xs text-ardoise">
+              <th class="py-2 pr-3">Cliente</th>
+              <th class="py-2 px-2">Distance</th>
+              <th class="py-2 px-2">Trajet</th>
+              <th class="py-2 pl-2 text-right">CA / km</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-sable">
+            {% for c in km_par_cliente %}
+              <tr>
+                <td class="py-2.5 pr-3 font-medium text-encre">{{ c.nom_complet }}</td>
+                <td class="py-2.5 px-2 text-encre font-semibold">{{ "%.1f"|format(c.km) }} km</td>
+                <td class="py-2.5 px-2 text-ardoise">{{ c.min_trajet }} min</td>
+                <td class="py-2.5 pl-2 text-right text-ardoise">
+                  {% if c.ca_par_km is not none %}{{ "%.2f"|format(c.ca_par_km) }} €{% else %}—{% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

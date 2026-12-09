@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+
+{% block page_subtitle %}Recettes, paiements en attente, en-cours clinique et dépenses{% endblock %}
+
+{% block content %}
+{% if solde_message %}
+  <div class="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-2xl p-4 mb-6 text-sm font-medium">
+    {{ solde_message }}
+  </div>
+{% endif %}
+
+{% if rdv_cible %}
+  <div class="bg-sable border border-roseDoux rounded-2xl p-4 mb-6">
+    <p class="text-sm font-semibold text-roseFonce">
+      Rendez-vous payé — opération préremplie (modifiable avant validation) :
+    </p>
+    <p class="text-xs text-ardoise mt-0.5">
+      {{ rdv_cible.cliente.prenom }} {{ rdv_cible.cliente.nom }} • {{ rdv_cible.date_debut.strftime("%d/%m/%Y") }}
+    </p>
+  </div>
+{% endif %}
+
+<!-- Cartes indicateurs : Recettes | Paiement en attente | En-cours clinique | Dépenses -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white rounded-2xl border border-sable p-4 shadow-sm">
+    <p class="text-xs text-ardoise">Recettes</p>
+    <p class="text-xl font-semibold text-emerald-700 mt-1">+ {{ "%.2f"|format(total_recettes) }} €</p>
+    <p class="text-[11px] text-ardoise mt-1">Solde net : {{ "%.2f"|format(solde_net) }} €</p>
+  </div>
+
+  <button type="button" id="btn-toggle-attente"
+          class="text-left bg-white hover:bg-creme rounded-2xl border border-sable p-4 shadow-sm transition cursor-pointer">
+    <div class="flex items-center justify-between">
+      <p class="text-xs text-ardoise">Paiement en attente</p>
+      <span class="text-[11px] text-roseFonce font-semibold">Voir ({{ paiements_en_attente|length }})</span>
+    </div>
+    <p class="text-xl font-semibold text-amber-700 mt-1">{{ "%.2f"|format(total_paiement_en_attente) }} €</p>
+    <p class="text-[11px] text-ardoise mt-1">Cliquer pour afficher la liste</p>
+  </button>
+
+  <div class="bg-white rounded-2xl border border-sable p-4 shadow-sm">
+    <p class="text-xs text-ardoise">En-cours clinique</p>
+    <p class="text-xl font-semibold text-encre mt-1">{{ "%.2f"|format(total_en_cours_clinique) }} €</p>
+    <p class="text-[11px] text-ardoise mt-1">Inclut les bons cliniques</p>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-sable p-4 shadow-sm">
+    <p class="text-xs text-ardoise">Dépenses</p>
+    <p class="text-xl font-semibold text-roseFonce mt-1">- {{ "%.2f"|format(total_depenses) }} €</p>
+  </div>
+</div>
+
+<!-- Liste des paiements en attente (affichée au clic sur la case Paiement en attente) -->
+<section id="liste-paiements-attente" class="hidden bg-white rounded-2xl border border-amber-300 p-4 shadow-sm mb-6 space-y-2.5">
+  <div class="flex items-center justify-between">
+    <h2 class="text-sm font-semibold text-encre">Détail des paiements en attente ({{ paiements_en_attente|length }})</h2>
+    <button type="button" id="btn-fermer-attente" class="text-xs text-ardoise hover:text-encre underline">Fermer</button>
+  </div>
+  {% if not paiements_en_attente %}
+    <p class="text-xs text-ardoise">Aucun paiement en attente.</p>
+  {% else %}
+    <div class="divide-y divide-sable text-xs">
+      {% for p in paiements_en_attente %}
+        <div class="py-2 flex items-center justify-between gap-2">
+          <div>
+            <span class="font-semibold text-encre">{{ p.libelle }}</span>
+            <span class="text-ardoise">• {{ p.date_operation.strftime("%d/%m/%Y") }} • {{ p.categorie }}</span>
+          </div>
+          <span class="font-semibold text-amber-700 shrink-0">{{ "%.2f"|format(p.montant) }} €</span>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</section>
+
+<!-- Solder l'en-cours clinique jusqu'à une date -->
+<section class="bg-white rounded-2xl border border-sable p-4 shadow-sm mb-6">
+  <form action="/compta/solder-en-cours" method="post" class="flex flex-col sm:flex-row sm:items-end gap-3 text-sm">
+    <div class="flex-1">
+      <label class="block text-xs font-semibold text-encre mb-1">
+        Solder « En-cours clinique » vers les recettes jusqu'au (jj/mm/aaaa)
+      </label>
+      <input type="text" name="date_limite_fr" required pattern="\d{2}/\d{2}/\d{4}"
+             value="{{ date_aujourdhui_fr }}" placeholder="jj/mm/aaaa"
+             class="w-full sm:w-52 rounded-xl border border-sable bg-creme px-3 py-2 text-encre focus:outline-none focus:border-roseDoux" />
+    </div>
+    <button type="submit"
+            class="bg-roseFonce hover:bg-roseDoux text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition shrink-0">
+      Solder en-cours clinique jusqu'à cette date
+    </button>
+  </form>
+</section>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <!-- Formulaire nouvelle opération -->
+  <section class="lg:col-span-1 bg-white rounded-2xl border border-sable p-5 shadow-sm h-fit">
+    <h2 class="text-base font-semibold text-encre mb-4">Nouvelle opération</h2>
+
+    <form action="/compta/ajouter" method="post" class="space-y-3 text-sm">
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-ardoise mb-1">Type *</label>
+          <select name="type_operation" id="select-type-compta" required
+                  class="w-full rounded-xl border border-sable bg-creme px-3 py-2 text-encre focus:outline-none focus:border-roseDoux">
+            <option value="recette" selected>Recette (+)</option>
+            <option value="en_cours_clinique">En-cours clinique</option>
+            <option value="depense">Dépense (-)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-ardoise mb-1">Somme versée (€) *</label>
+          <input type="number" name="montant" step="0.01" min="0.01" required placeholder="50.00"
+                 value="{{ '%.2f'|format(rdv_cible.tarif_applique) if rdv_cible else '' }}"
+                 class="w-full rounded-xl border border-sable bg-creme px-3 py-2 text-encre focus:outline-none focus:border-roseDoux" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-ardoise mb-1">Libellé *</label>
+        <input type="text" name="libelle" required placeholder="Ex. : Soin visage, bon clinique ou Achat cire"
+               value="{{ libelle_rdv_cible }}"
+               class="w-full rounded-xl border border-sable bg-creme px-3 py-2 text-encre focus:outline-none focus:border-roseDoux" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-ardoise mb-1">Catégorie *</label>
+          <select name="categorie" id="select-categorie-compta" required
+                  class="w-full rounded-xl border border-sable bg-creme px-3 py-2 text-encre focus:outline-none focus:border-roseDoux">
+            <option value="prestation" {% if rdv_cible %}selected{% endif %}>Prestation</option>
+            <option value="bon_clinique">bon clinique</option>
+            <option value="vente_produit">Vente produit</option>
+            <option value="bon_cadeau">Bon cadeau</option>
+            <option value="produits_soins">Produits & soins</option>
+            <option value="materiel">Matériel</option>
+            <option value="deplacements">Déplacements</option>
+            <option value="charges">Charges / assurances</option>
+            <option value="formation">Formation</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-ardoise mb-1">Moyen de paiement</label>
+          <select name="moyen_paiement"
+                  class="w-full rounded-xl border border-sable bg-creme px-3 py-2 text-encre focus:outline-none focus:border-roseDoux">
+            <option value="">— Choisir —</option>
+            <option value="especes">Espèces</option>
+            <option value="carte">Carte bancaire</option>
+            <option value="virement">Virement</option>
+            <option value="cheque">Chèque</option>
+            <option value="paiement_en_attente" {% if rdv_cible and rdv_cible.statut == 'paiement_en_attente' %}selected{% endif %}>paiement en attente</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-ardoise mb-1">Date de l'opération (jj/mm/aaaa)</label>
+        <input type="text" name="date_operation_fr" pattern="\d{2}/\d{2}/\d{4}"
+               value="{{ date_aujourdhui_fr }}" placeholder="jj/mm/aaaa"
+               class="w-full rounded-xl border border-sable bg-creme px-3 py-2 text-encre focus:outline-none focus:border-roseDoux" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-ardoise mb-1">Notes</label>
+        <textarea name="notes" rows="2"
+                  class="w-full rounded-xl border border-sable bg-creme px-3 py-2 text-encre focus:outline-none focus:border-roseDoux"></textarea>
+      </div>
+
+      <button type="submit"
+              class="w-full bg-roseFonce hover:bg-roseDoux text-white font-medium py-2.5 px-4 rounded-xl transition">
+        Enregistrer l'opération
+      </button>
+    </form>
+  </section>
+
+  <!-- Historique des écritures -->
+  <section class="lg:col-span-2 space-y-3">
+    <h2 class="text-base font-semibold text-encre">Écritures ({{ ecritures|length }})</h2>
+
+    {% if not ecritures %}
+      <div class="bg-white rounded-2xl border border-sable p-6 text-center text-sm text-ardoise">
+        Aucune opération comptable enregistrée pour le moment.
+      </div>
+    {% else %}
+      <div class="space-y-3">
+        {% for e in ecritures %}
+          <div class="bg-white rounded-2xl border border-sable p-4 shadow-sm flex items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-semibold text-encre">{{ e.libelle }}</span>
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-sable text-roseFonce font-medium">
+                  {{ e.categorie }}
+                </span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-creme border border-sable text-ardoise">
+                  {{ "En-cours clinique" if e.type_operation == "en_cours_clinique" else e.type_operation }}
+                </span>
+                {% if e.paiement_en_attente %}
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-medium">
+                    Paiement en attente
+                  </span>
+                {% endif %}
+              </div>
+              <p class="text-xs text-ardoise">
+                {{ e.date_operation.strftime("%d/%m/%Y") }}
+                {% if e.moyen_paiement %} • {{ e.moyen_paiement }}{% endif %}
+                {% if e.solde_le %} • Soldé vers recettes le {{ e.solde_le.strftime("%d/%m/%Y") }}{% endif %}
+              </p>
+              {% if e.notes %}
+                <p class="text-xs text-ardoise italic">{{ e.notes }}</p>
+              {% endif %}
+            </div>
+
+            <div class="flex items-center gap-3 shrink-0">
+              <div class="text-right font-semibold
+                {% if e.type_operation == 'recette' %}text-emerald-700
+                {% elif e.type_operation == 'en_cours_clinique' %}text-amber-700
+                {% else %}text-roseFonce{% endif %}">
+                {% if e.type_operation == 'recette' %}+
+                {% elif e.type_operation == 'depense' %}-{% endif %}{{ "%.2f"|format(e.montant) }} €
+              </div>
+
+              <form action="/compta/{{ e.id }}/supprimer" method="post"
+                    onsubmit="return confirm('Supprimer cette ligne comptable ?');">
+                <button type="submit"
+                        class="text-xs border border-sable bg-creme hover:bg-roseDoux/20 text-roseFonce font-medium px-2.5 py-1.5 rounded-xl transition">
+                  Supprimer
+                </button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+</div>
+
+<script>
+  const btnAttente = document.getElementById("btn-toggle-attente");
+  const btnFermerAttente = document.getElementById("btn-fermer-attente");
+  const listeAttente = document.getElementById("liste-paiements-attente");
+  if (btnAttente && listeAttente) {
+    btnAttente.addEventListener("click", () => {
+      listeAttente.classList.toggle("hidden");
+    });
+  }
+  if (btnFermerAttente && listeAttente) {
+    btnFermerAttente.addEventListener("click", () => {
+      listeAttente.classList.add("hidden");
+    });
+  }
+
+  const selectCat = document.getElementById("select-categorie-compta");
+  const selectType = document.getElementById("select-type-compta");
+  if (selectCat && selectType) {
+    selectCat.addEventListener("change", () => {
+      if (selectCat.value === "bon_clinique") {
+        selectType.value = "en_cours_clinique";
+      }
+    });
+  }
+</script>
+{% endblock %}

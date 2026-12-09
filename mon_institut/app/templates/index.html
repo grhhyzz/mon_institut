@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block page_subtitle %}Aperçu de l'interface et navigation entre les modules{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-2xl border border-sable p-6 shadow-sm">
+  <span class="inline-block text-xs uppercase tracking-wider font-semibold text-roseFonce bg-sable px-3 py-1 rounded-full">
+    Module actif : {{ active_module }}
+  </span>
+
+  <h2 class="text-xl font-semibold text-encre mt-4">
+    Bienvenue sur {{ page_title }}
+  </h2>
+
+  <p class="text-sm text-ardoise mt-2 leading-relaxed">
+    La structure de base fonctionne. Tu peux tester la navigation entre <strong>Agenda</strong>,
+    <strong>Clientèle</strong>, <strong>Prestations</strong> et <strong>Comptabilité</strong>,
+    et redimensionner la fenêtre de ton navigateur pour vérifier l'affichage mobile.
+  </p>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#181512"/>
+      <stop offset="55%" stop-color="#28221D"/>
+      <stop offset="100%" stop-color="#14110F"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F2D5A7"/>
+      <stop offset="50%" stop-color="#CFA063"/>
+      <stop offset="100%" stop-color="#9E7139"/>
+    </linearGradient>
+    <linearGradient id="goldSoft" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#9E7139" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#F2D5A7" stop-opacity="0.85"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="20" y="20" width="472" height="472" rx="96" fill="none" stroke="url(#gold)" stroke-width="2" opacity="0.35"/>
+  <circle cx="256" cy="248" r="144" fill="none" stroke="url(#gold)" stroke-width="5" opacity="0.75"/>
+  <circle cx="256" cy="248" r="130" fill="none" stroke="url(#gold)" stroke-width="1.5" stroke-dasharray="6 8" opacity="0.45"/>
+  <!-- Lotus / Botanical silhouette -->
+  <path d="M256 132 C226 184, 224 256, 256 318 C288 256, 286 184, 256 132 Z" fill="url(#gold)"/>
+  <path d="M256 318 C202 308, 166 266, 164 214 C206 214, 240 248, 256 318 Z" fill="url(#goldSoft)"/>
+  <path d="M256 318 C310 308, 346 266, 348 214 C306 214, 272 248, 256 318 Z" fill="url(#goldSoft)"/>
+  <path d="M256 318 C188 324, 144 294, 134 254 C174 246, 218 270, 256 318 Z" fill="url(#gold)" opacity="0.4"/>
+  <path d="M256 318 C324 324, 368 294, 378 254 C338 246, 294 270, 256 318 Z" fill="url(#gold)" opacity="0.4"/>
+  <circle cx="256" cy="356" r="5" fill="#E8C692"/>
+</svg>

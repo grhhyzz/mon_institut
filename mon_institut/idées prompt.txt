@@ -1,3 +1,0 @@
-py -m uvicorn app.main:app --reload
-
-pouvoir choisir ses listes déroulantes dans les paramètres de l'application.
